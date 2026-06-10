@@ -2,82 +2,83 @@
 
 import { useState } from "react"
 import Image from "next/image"
+import Link from "next/link"
 import { Search, Heart } from "lucide-react"
 import { BottomNavigation } from "@/components/bottom-navigation"
 
 const categories = [
   { id: "all", label: "Todas" },
-  { id: "postres", label: "Postres" },
+  { id: "arroces", label: "Arroces" },
   { id: "sopas", label: "Sopas" },
   { id: "carnes", label: "Carnes" },
-  { id: "panes", label: "Panes" },
-  { id: "bebidas", label: "Bebidas" },
+  { id: "postres", label: "Postres" },
+  { id: "aperitivos", label: "Aperitivos" },
 ]
 
 const recipes = [
   {
-    id: 1,
-    title: "Empanadas de Pino",
-    image: "https://images.unsplash.com/photo-1509722747041-616f39b57569?w=400&h=400&fit=crop",
-    country: "Chile",
-    likes: 234,
-    category: "carnes",
+    id: "paella-valenciana",
+    title: "Paella Valenciana",
+    image: "https://images.unsplash.com/photo-1534080564583-6be75777b70a?w=400&h=400&fit=crop",
+    country: "Espana",
+    likes: 456,
+    category: "arroces",
   },
   {
-    id: 2,
-    title: "Tres Leches",
-    image: "https://images.unsplash.com/photo-1571115177098-24ec42ed204d?w=400&h=400&fit=crop",
-    country: "Nicaragua",
-    likes: 189,
-    category: "postres",
+    id: "tortilla-de-patatas",
+    title: "Tortilla de Patatas",
+    image: "https://images.unsplash.com/photo-1599866997399-63d0b5aad066?w=400&h=400&fit=crop",
+    country: "Espana",
+    likes: 523,
+    category: "huevos",
   },
   {
-    id: 3,
-    title: "Pozole Rojo",
-    image: "https://images.unsplash.com/photo-1613514785940-daed07799d9b?w=400&h=400&fit=crop",
-    country: "Mexico",
+    id: "gazpacho-andaluz",
+    title: "Gazpacho Andaluz",
+    image: "https://images.unsplash.com/photo-1529566652340-2c41a1eb6d93?w=400&h=400&fit=crop",
+    country: "Espana",
     likes: 312,
     category: "sopas",
   },
   {
-    id: 4,
-    title: "Pan de Muerto",
-    image: "https://images.unsplash.com/photo-1605792657660-596af9009e82?w=400&h=400&fit=crop",
-    country: "Mexico",
-    likes: 156,
-    category: "panes",
-  },
-  {
-    id: 5,
-    title: "Ceviche Peruano",
-    image: "https://images.unsplash.com/photo-1535399831218-d5bd36d1a6b3?w=400&h=400&fit=crop",
-    country: "Peru",
-    likes: 278,
-    category: "carnes",
-  },
-  {
-    id: 6,
-    title: "Churros con Chocolate",
-    image: "https://images.unsplash.com/photo-1624371414361-e670edf4898f?w=400&h=400&fit=crop",
-    country: "Espana",
-    likes: 445,
-    category: "postres",
-  },
-  {
-    id: 7,
-    title: "Sancocho",
+    id: "fabada-asturiana",
+    title: "Fabada Asturiana",
     image: "https://images.unsplash.com/photo-1547592166-23ac45744acd?w=400&h=400&fit=crop",
-    country: "Colombia",
-    likes: 198,
+    country: "Espana",
+    likes: 389,
     category: "sopas",
   },
   {
-    id: 8,
-    title: "Agua de Jamaica",
-    image: "https://images.unsplash.com/photo-1499638673689-79a0b5115d87?w=400&h=400&fit=crop",
-    country: "Mexico",
-    likes: 167,
-    category: "bebidas",
+    id: "croquetas-caseras",
+    title: "Croquetas de Jamon",
+    image: "https://images.unsplash.com/photo-1626200419199-391ae4be7a41?w=400&h=400&fit=crop",
+    country: "Espana",
+    likes: 445,
+    category: "aperitivos",
+  },
+  {
+    id: "cocido-madrileno",
+    title: "Cocido Madrileno",
+    image: "https://images.unsplash.com/photo-1476718406336-bb5a9690ee2a?w=400&h=400&fit=crop",
+    country: "Espana",
+    likes: 367,
+    category: "sopas",
+  },
+  {
+    id: "pulpo-gallego",
+    title: "Pulpo a la Gallega",
+    image: "https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=400&h=400&fit=crop",
+    country: "Espana",
+    likes: 298,
+    category: "carnes",
+  },
+  {
+    id: "churros-chocolate",
+    title: "Churros con Chocolate",
+    image: "https://images.unsplash.com/photo-1624371414361-e670edf4898f?w=400&h=400&fit=crop",
+    country: "Espana",
+    likes: 534,
+    category: "postres",
   },
 ]
 
@@ -135,29 +136,32 @@ export default function ExplorarPage() {
       <main className="p-4">
         <div className="grid grid-cols-2 gap-3">
           {filteredRecipes.map((recipe) => (
-            <article
+            <Link
               key={recipe.id}
-              className="bg-card rounded-2xl overflow-hidden shadow-sm border border-border/50"
+              href={`/recetas/${recipe.id}`}
+              className="block"
             >
-              <div className="relative aspect-square">
-                <Image
-                  src={recipe.image}
-                  alt={recipe.title}
-                  fill
-                  className="object-cover"
-                />
-                <div className="absolute bottom-2 right-2 flex items-center gap-1 px-2 py-1 rounded-full bg-card/90 backdrop-blur-sm text-xs">
-                  <Heart className="w-3 h-3 text-red-500 fill-red-500" />
-                  <span>{recipe.likes}</span>
+              <article className="bg-card rounded-2xl overflow-hidden shadow-sm border border-border/50 transition-transform hover:scale-[1.02] active:scale-[0.98]">
+                <div className="relative aspect-square">
+                  <Image
+                    src={recipe.image}
+                    alt={recipe.title}
+                    fill
+                    className="object-cover"
+                  />
+                  <div className="absolute bottom-2 right-2 flex items-center gap-1 px-2 py-1 rounded-full bg-card/90 backdrop-blur-sm text-xs">
+                    <Heart className="w-3 h-3 text-red-500 fill-red-500" />
+                    <span>{recipe.likes}</span>
+                  </div>
                 </div>
-              </div>
-              <div className="p-3">
-                <h3 className="font-medium text-sm text-card-foreground line-clamp-1">
-                  {recipe.title}
-                </h3>
-                <p className="text-xs text-muted-foreground mt-0.5">{recipe.country}</p>
-              </div>
-            </article>
+                <div className="p-3">
+                  <h3 className="font-medium text-sm text-card-foreground line-clamp-1">
+                    {recipe.title}
+                  </h3>
+                  <p className="text-xs text-muted-foreground mt-0.5">{recipe.country}</p>
+                </div>
+              </article>
+            </Link>
           ))}
         </div>
 

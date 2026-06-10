@@ -1,9 +1,10 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
-import { ArrowLeft, ArrowRight, Camera, Plus, X, Check } from "lucide-react"
+import { ArrowLeft, ArrowRight, Camera, Plus, X, Check, Loader2 } from "lucide-react"
 import { BottomNavigation } from "@/components/bottom-navigation"
+import { createClient } from "@/lib/supabase/client"
 
 const occasions = [
   "Navidad",
@@ -17,24 +18,27 @@ const occasions = [
 ]
 
 const countries = [
-  { name: "Mexico", flag: "🇲🇽" },
-  { name: "Argentina", flag: "🇦🇷" },
-  { name: "Colombia", flag: "🇨🇴" },
-  { name: "Peru", flag: "🇵🇪" },
-  { name: "Chile", flag: "🇨🇱" },
-  { name: "Venezuela", flag: "🇻🇪" },
-  { name: "Espana", flag: "🇪🇸" },
-  { name: "Cuba", flag: "🇨🇺" },
+  { name: "Mexico", flag: "MX" },
+  { name: "Argentina", flag: "AR" },
+  { name: "Colombia", flag: "CO" },
+  { name: "Peru", flag: "PE" },
+  { name: "Chile", flag: "CL" },
+  { name: "Venezuela", flag: "VE" },
+  { name: "Espana", flag: "ES" },
+  { name: "Cuba", flag: "CU" },
 ]
 
 export default function SubirPage() {
   const router = useRouter()
+  const supabase = createClient()
   const [step, setStep] = useState(1)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [user, setUser] = useState<{ id: string } | null>(null)
   const [formData, setFormData] = useState({
     title: "",
     taughtBy: "",
     taughtByRelation: "",
-    country: "",
+    country: "Mexico",
     occasion: "",
     ingredients: [""],
     instructions: "",
@@ -42,6 +46,18 @@ export default function SubirPage() {
   })
 
   const totalSteps = 4
+
+  useEffect(() => {
+    async function checkUser() {
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) {
+        router.push('/auth/login')
+        return
+      }
+      setUser(user)
+    }
+    checkUser()
+  }, [supabase, router])
 
   const handleNext = () => {
     if (step < totalSteps) setStep(step + 1)
@@ -51,9 +67,41 @@ export default function SubirPage() {
     if (step > 1) setStep(step - 1)
   }
 
-  const handleSubmit = () => {
-    // Here you would submit to your backend
-    router.push("/")
+  const handleSubmit = async () => {
+    if (!user) {
+      router.push('/auth/login')
+      return
+    }
+
+    setIsSubmitting(true)
+    
+    try {
+      const { error } = await supabase.from('recipes').insert({
+        user_id: user.id,
+        title: formData.title,
+        taught_by: formData.taughtBy,
+        taught_by_relation: formData.taughtByRelation || null,
+        country: formData.country,
+        occasion: formData.occasion || null,
+        ingredients: formData.ingredients.filter(i => i.trim() !== ''),
+        instructions: formData.instructions,
+        image_url: formData.image,
+        is_public: true,
+      })
+
+      if (error) {
+        console.log("[v0] Error creating recipe:", error)
+        alert("Error al crear la receta: " + error.message)
+        return
+      }
+
+      router.push("/")
+    } catch (err) {
+      console.log("[v0] Submit error:", err)
+      alert("Error al crear la receta")
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   const addIngredient = () => {
@@ -87,6 +135,14 @@ export default function SubirPage() {
       default:
         return true
     }
+  }
+
+  if (!user) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      </div>
+    )
   }
 
   return (
@@ -328,10 +384,12 @@ export default function SubirPage() {
         <div className="max-w-lg mx-auto">
           <button
             onClick={step === totalSteps ? handleSubmit : handleNext}
-            disabled={!canProceed()}
+            disabled={!canProceed() || isSubmitting}
             className="w-full h-14 rounded-2xl bg-primary text-primary-foreground font-semibold flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed transition-all active:scale-[0.98]"
           >
-            {step === totalSteps ? (
+            {isSubmitting ? (
+              <Loader2 className="w-5 h-5 animate-spin" />
+            ) : step === totalSteps ? (
               <>
                 <Check className="w-5 h-5" />
                 <span>Publicar receta</span>

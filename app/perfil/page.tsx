@@ -1,9 +1,32 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import Image from "next/image"
-import { Settings, BookOpen, Heart, Bookmark, Grid3X3 } from "lucide-react"
+import Link from "next/link"
+import { Settings, BookOpen, Heart, Bookmark, Grid3X3, Calendar, ChevronRight } from "lucide-react"
 import { BottomNavigation } from "@/components/bottom-navigation"
+
+// Available recipes for menu preview
+const recipeNames: Record<string, string> = {
+  "paella-valenciana": "Paella Valenciana",
+  "tortilla-de-patatas": "Tortilla de Patatas",
+  "gazpacho-andaluz": "Gazpacho Andaluz",
+  "fabada-asturiana": "Fabada Asturiana",
+  "croquetas-caseras": "Croquetas de Jamon",
+  "cocido-madrileno": "Cocido Madrileno",
+  "pulpo-gallego": "Pulpo a la Gallega",
+  "churros-chocolate": "Churros con Chocolate",
+  "ensalada-mixta": "Ensalada Mixta",
+  "tostadas-tomate": "Tostadas con Tomate",
+  "cafe-leche": "Cafe con Leche",
+  "fruta-temporada": "Fruta de Temporada",
+}
+
+type WeeklyMenu = {
+  [day: string]: {
+    [meal: string]: string
+  }
+}
 
 const userProfile = {
   name: "Maria Elena Rodriguez",
@@ -77,8 +100,28 @@ const savedRecipes = [
 
 export default function PerfilPage() {
   const [activeTab, setActiveTab] = useState<"recetas" | "guardadas">("recetas")
+  const [weeklyMenu, setWeeklyMenu] = useState<WeeklyMenu | null>(null)
+
+  useEffect(() => {
+    // Load saved menu from localStorage
+    const savedMenu = localStorage.getItem("weeklyMenu")
+    if (savedMenu) {
+      setWeeklyMenu(JSON.parse(savedMenu))
+    }
+  }, [])
 
   const displayedRecipes = activeTab === "recetas" ? userRecipes : savedRecipes
+
+  // Get today's menu
+  const getTodayMenu = () => {
+    if (!weeklyMenu) return null
+    const days = ["domingo", "lunes", "martes", "miercoles", "jueves", "viernes", "sabado"]
+    const today = days[new Date().getDay()]
+    return weeklyMenu[today]
+  }
+
+  const todayMenu = getTodayMenu()
+  const hasMenuItems = todayMenu && (todayMenu.desayuno || todayMenu.almuerzo || todayMenu.cena)
 
   return (
     <div className="min-h-screen bg-background max-w-lg mx-auto relative pb-24">
@@ -138,6 +181,55 @@ export default function PerfilPage() {
           <button className="w-full h-11 mt-4 rounded-xl bg-secondary text-foreground font-medium hover:bg-secondary/80 transition-colors">
             Editar perfil
           </button>
+        </div>
+
+        {/* Weekly Menu Section */}
+        <div className="px-4 pb-4">
+          <div className="bg-card rounded-2xl p-4 border border-border/50 shadow-sm">
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2">
+                <Calendar className="w-5 h-5 text-primary" />
+                <h3 className="font-serif text-lg font-semibold text-card-foreground">
+                  Menu Semanal
+                </h3>
+              </div>
+              <Link
+                href="/perfil/menu-semanal"
+                className="flex items-center gap-1 text-sm text-primary hover:underline"
+              >
+                {weeklyMenu ? "Editar" : "Crear"}
+                <ChevronRight className="w-4 h-4" />
+              </Link>
+            </div>
+
+            {hasMenuItems ? (
+              <div className="space-y-2">
+                <p className="text-xs text-muted-foreground mb-2">Menu de hoy:</p>
+                {todayMenu?.desayuno && (
+                  <div className="flex items-center gap-2 text-sm">
+                    <span className="text-muted-foreground w-20">Desayuno:</span>
+                    <span className="text-foreground">{recipeNames[todayMenu.desayuno] || todayMenu.desayuno}</span>
+                  </div>
+                )}
+                {todayMenu?.almuerzo && (
+                  <div className="flex items-center gap-2 text-sm">
+                    <span className="text-muted-foreground w-20">Almuerzo:</span>
+                    <span className="text-foreground">{recipeNames[todayMenu.almuerzo] || todayMenu.almuerzo}</span>
+                  </div>
+                )}
+                {todayMenu?.cena && (
+                  <div className="flex items-center gap-2 text-sm">
+                    <span className="text-muted-foreground w-20">Cena:</span>
+                    <span className="text-foreground">{recipeNames[todayMenu.cena] || todayMenu.cena}</span>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                Planifica tus comidas de la semana
+              </p>
+            )}
+          </div>
         </div>
 
         {/* Tabs */}
